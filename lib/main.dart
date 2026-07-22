@@ -13,7 +13,7 @@ void main() {
   runApp(
     DevicePreview(
       enabled: true,
-      defaultDevice: Devices.ios.iPhone13ProMax, // Closest to Pro Max available by default
+      defaultDevice: Devices.ios.iPhone16ProMax,
       isToolbarVisible: false, // Hide the sidebar/settings
       builder: (context) => const MyApp(),
     ),
