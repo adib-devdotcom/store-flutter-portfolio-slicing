@@ -1,11 +1,11 @@
 {
-    "name": "store_flutter_portfolio_slicing",
-    "short_name": "store_flutter_portfolio_slicing",
+    "name": "My Apps Portfolio",
+    "short_name": "My Apps",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F2F5F4",
+    "theme_color": "#90B582",
+    "description": "Portfolio aplikasi Flutter",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
