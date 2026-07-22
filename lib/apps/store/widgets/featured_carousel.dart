@@ -35,20 +35,53 @@ class FeaturedCarousel extends StatelessWidget {
         const SizedBox(height: 8),
         SizedBox(
           height: 250,
-          child: Obx(() {
+          child: GestureDetector(
+            onHorizontalDragEnd: (details) {
+              final total = controller.featuredProducts.length;
+              if (total < 2) return;
+              if (details.primaryVelocity == null) return;
+              if (details.primaryVelocity! < -50) {
+                controller.activeIndex.value =
+                    (controller.activeIndex.value + 1) % total;
+              } else if (details.primaryVelocity! > 50) {
+                controller.activeIndex.value =
+                    (controller.activeIndex.value - 1 + total) % total;
+              }
+            },
+            child: Obx(() {
+            final cards = List.generate(
+              controller.featuredProducts.length,
+              (index) => _buildCard(context, controller, index),
+            );
+            final total = controller.featuredProducts.length;
+            final activeIndex = controller.activeIndex.value;
+            final zValues = List.generate(
+              total,
+              (index) {
+                int offset =
+                    (((index - activeIndex + 2) % total) + total) % total - 2;
+                switch (offset) {
+                  case 0:
+                    return 30;
+                  case 1:
+                  case -1:
+                    return 20;
+                  case 2:
+                  case -2:
+                    return 10;
+                  default:
+                    return 0;
+                }
+              },
+            );
+            final indices = List.generate(total, (i) => i);
+            indices.sort((a, b) => zValues[a].compareTo(zValues[b]));
             return Stack(
               alignment: Alignment.center,
-              children:
-                  List.generate(
-                    controller.featuredProducts.length,
-                    (index) => _buildCard(context, controller, index),
-                  )..sort(
-                    (a, b) => (a.key as ValueKey<int>).value.compareTo(
-                      (b.key as ValueKey<int>).value,
-                    ),
-                  ), // Sort by z-index
+              children: indices.map((i) => cards[i]).toList(),
             );
           }),
+          ),
         ),
       ],
     );
@@ -103,7 +136,7 @@ class FeaturedCarousel extends StatelessWidget {
     Color bgColor = _parseColor(product.bg ?? '#ffffff');
 
     return AnimatedPositioned(
-      key: ValueKey(z), // use Z for sorting
+      key: ValueKey(controller.featuredProducts[index].id),
       duration: const Duration(milliseconds: 550),
       curve: Curves.easeInOutCubic,
       // We position it centered by left/right, and translate via Transform
@@ -167,27 +200,29 @@ class FeaturedCarousel extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                product.label ?? '',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.black87,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  product.label ?? '',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black87,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                'Up to \${product.discount} OFF',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
+                                Text(
+                                  'Up to ${product.discount} OFF',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                           GestureDetector(
                             onTap: () => controller.toggleFavorite(product.id),

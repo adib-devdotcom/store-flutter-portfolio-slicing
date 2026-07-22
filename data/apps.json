@@ -1,0 +1,20 @@
+[
+  {
+    "id": "store",
+    "name": "Furniture Shop",
+    "description": "Toko furniture dengan katalog, favorit, dan profil",
+    "icon": "shopping_bag",
+    "route": "/store",
+    "color": "#FFB300",
+    "status": "active"
+  },
+  {
+    "id": "app2",
+    "name": "Coming Soon",
+    "description": "Project slicing berikutnya",
+    "icon": "construction",
+    "route": null,
+    "color": "#9E9E9E",
+    "status": "coming_soon"
+  }
+]

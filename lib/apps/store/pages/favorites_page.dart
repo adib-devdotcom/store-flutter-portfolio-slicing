@@ -3,13 +3,64 @@ import 'package:get/get.dart';
 import '../controllers/app_controller.dart';
 import '../widgets/favorite_item_tile.dart';
 
-class FavoritesPage extends StatelessWidget {
+class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<AppController>();
+  State<FavoritesPage> createState() => _FavoritesPageState();
+}
 
+class _FavoritesPageState extends State<FavoritesPage>
+    with TickerProviderStateMixin {
+  final controller = Get.find<AppController>();
+  Worker? _clearWorker;
+  Worker? _pageWorker;
+
+  late AnimationController _heartAnimController;
+  late Animation<double> _heartScale;
+
+  @override
+  void initState() {
+    super.initState();
+    _clearWorker = ever(controller.removeAnimCount, (int count) {
+      if (controller.animClearing.value &&
+          count >= controller.favorites.length) {
+        controller.finishClearAnimation();
+      }
+    });
+
+    _heartAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _heartScale = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _heartAnimController, curve: Curves.elasticOut),
+    );
+
+    _pageWorker = ever(controller.currentPage, (String page) {
+      if (page == 'favorites') {
+        _heartAnimController.forward(from: 0);
+      }
+    });
+
+    // Play on first build if already on favorites
+    if (controller.currentPage.value == 'favorites') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _heartAnimController.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _clearWorker?.dispose();
+    _pageWorker?.dispose();
+    _heartAnimController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -32,7 +83,7 @@ class FavoritesPage extends StatelessWidget {
                       ),
                       Obx(
                         () => Text(
-                          '\${controller.favoriteProducts.length} items saved',
+                          '${controller.favorites.length} items saved',
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade500,
@@ -42,10 +93,11 @@ class FavoritesPage extends StatelessWidget {
                     ],
                   ),
                   Obx(() {
-                    if (controller.favoriteProducts.isEmpty)
+                    if (controller.favoriteProducts.isEmpty ||
+                        controller.animClearing.value)
                       return const SizedBox.shrink();
                     return TextButton.icon(
-                      onPressed: () => controller.clearFavorites(),
+                      onPressed: () => controller.startClearAnimation(),
                       icon: const Icon(
                         Icons.delete_outline,
                         color: Colors.red,
@@ -72,6 +124,7 @@ class FavoritesPage extends StatelessWidget {
                   return _buildEmptyState(controller);
                 }
                 return ListView.separated(
+                  key: const ValueKey('fav_list'),
                   padding: const EdgeInsets.only(
                     left: 24,
                     right: 24,
@@ -80,7 +133,11 @@ class FavoritesPage extends StatelessWidget {
                   itemCount: favs.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    return FavoriteItemTile(product: favs[index], index: index);
+                    return FavoriteItemTile(
+                      key: ValueKey(favs[index].id),
+                      product: favs[index],
+                      index: index,
+                    );
                   },
                 );
               }),
@@ -96,17 +153,26 @@ class FavoritesPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: Colors.red.shade50,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.favorite_border,
-              size: 40,
-              color: Colors.red.shade300,
+          AnimatedBuilder(
+            animation: _heartScale,
+            builder: (context, child) {
+              return Transform.scale(
+                scale: _heartScale.value,
+                child: child,
+              );
+            },
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.favorite_border,
+                size: 40,
+                color: Colors.red.shade300,
+              ),
             ),
           ),
           const SizedBox(height: 16),

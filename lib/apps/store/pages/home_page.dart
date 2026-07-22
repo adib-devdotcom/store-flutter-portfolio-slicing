@@ -5,6 +5,7 @@ import '../widgets/hero_banner.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/featured_carousel.dart';
 import '../widgets/popular_product_tile.dart';
+import '../widgets/typing_search_bar.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -24,24 +25,28 @@ class HomePage extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 100, top: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTopBar(controller),
-                const SizedBox(height: 20),
-                _buildSearchBar(controller),
-                const SizedBox(height: 20),
-                const HeroBanner(),
-                const SizedBox(height: 20),
-                const CategoryChips(),
-                const SizedBox(height: 28),
-                const FeaturedCarousel(),
-                const SizedBox(height: 28),
-                _buildPopularSection(controller),
-              ],
-            ),
+          child: Column(
+            children: [
+              _buildTopBar(controller),
+              const SizedBox(height: 20),
+              const TypingSearchBar(),
+              const SizedBox(height: 20),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 100),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const HeroBanner(),
+                      const SizedBox(height: 20),
+                      const FeaturedCarousel(),
+                      const SizedBox(height: 28),
+                      _buildPopularSection(controller),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -165,51 +170,6 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildSearchBar(AppController controller) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: TextField(
-          onChanged: (val) => controller.searchQuery.value = val,
-          decoration: InputDecoration(
-            hintText: 'Search furniture...',
-            hintStyle: TextStyle(fontSize: 14, color: Colors.grey.shade500),
-            prefixIcon: Icon(
-              Icons.search,
-              size: 20,
-              color: Colors.grey.shade400,
-            ),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 14,
-            ),
-            suffixIcon: Obx(
-              () => controller.searchQuery.value.isNotEmpty
-                  ? IconButton(
-                      icon: Icon(
-                        Icons.close,
-                        size: 16,
-                        color: Colors.grey.shade400,
-                      ),
-                      onPressed: () {
-                        controller.searchQuery.value = '';
-                        // Must clear TextEditingController if used, but simplified here
-                      },
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildPopularSection(AppController controller) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -233,23 +193,23 @@ class HomePage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          const CategoryChips(),
+          const SizedBox(height: 12),
           Obx(() {
             final products = controller.filteredProducts;
             if (products.isEmpty) {
-              return Padding(
-                padding: const EdgeInsets.all(32),
-                child: Center(
-                  child: Text(
-                    'No products found matching "\${controller.searchQuery.value}"',
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
-                    textAlign: TextAlign.center,
-                  ),
+              return Center(
+                child: Text(
+                  'No products found',
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                  textAlign: TextAlign.center,
                 ),
               );
             }
             return ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 100),
               itemCount: products.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {

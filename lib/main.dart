@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'controllers/app_controller.dart';
-import 'screens/home_page.dart';
-import 'screens/favorites_page.dart';
-import 'screens/profile_page.dart';
-import 'widgets/bottom_nav_bar.dart';
-import 'widgets/shimmer_loading.dart';
+import 'package:device_preview/device_preview.dart';
+import 'portal/pages/portal_page.dart';
+import 'apps/store/pages/home_page.dart';
+import 'apps/store/pages/favorites_page.dart';
+import 'apps/store/pages/profile_page.dart';
+import 'apps/store/controllers/app_controller.dart';
+import 'apps/store/widgets/bottom_nav_bar.dart';
+import 'apps/store/widgets/shimmer_loading.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    DevicePreview(
+      enabled: true,
+      defaultDevice: Devices.ios.iPhone13ProMax, // Closest to Pro Max available by default
+      isToolbarVisible: false, // Hide the sidebar/settings
+      builder: (context) => const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -17,20 +26,20 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Furniture Shop',
+      title: 'My Apps',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.amber),
         scaffoldBackgroundColor: Colors.grey[100],
         useMaterial3: true,
       ),
-      home: const MainScreen(),
+      home: const PortalPage(),
     );
   }
 }
 
-class MainScreen extends StatelessWidget {
-  const MainScreen({super.key});
+class StoreScreen extends StatelessWidget {
+  const StoreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +56,7 @@ class MainScreen extends StatelessWidget {
             Positioned.fill(
               child: IndexedStack(
                 index: _getPageIndex(controller.currentPage.value),
-                children: const [HomePage(), FavoritesPage(), ProfilePage()],
+                children: [const HomePage(), const FavoritesPage(), const ProfilePage()],
               ),
             ),
             const Positioned(

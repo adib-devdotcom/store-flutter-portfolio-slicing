@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/product.dart';
 import '../controllers/app_controller.dart';
-import '../screens/product_detail_sheet.dart';
+import '../pages/product_detail_sheet.dart';
 
-class FavoriteItemTile extends StatelessWidget {
+class PopularProductTile extends StatelessWidget {
   final Product product;
   final int index;
 
-  const FavoriteItemTile({
+  const PopularProductTile({
     super.key,
     required this.product,
     required this.index,
@@ -18,18 +18,20 @@ class FavoriteItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.find<AppController>();
 
+    // We can use a TweenAnimationBuilder for the fade-in-up effect
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 500),
       curve: Curves.easeOut,
       builder: (context, value, child) {
         return Transform.translate(
-          offset: Offset(20 * (1 - value), 0),
+          offset: Offset(0, 20 * (1 - value)),
           child: Opacity(opacity: value, child: child),
         );
       },
       child: GestureDetector(
         onTap: () {
+          // Open product details
           Get.bottomSheet(
             ProductDetailSheet(product: product),
             isScrollControlled: true,
@@ -127,18 +129,16 @@ class FavoriteItemTile extends StatelessWidget {
                         ),
                         GestureDetector(
                           onTap: () => controller.toggleFavorite(product.id),
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.red.shade50,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.delete,
-                              color: Colors.red,
-                              size: 16,
-                            ),
-                          ),
+                          child: Obx(() {
+                            bool isFav = controller.favorites.contains(
+                              product.id,
+                            );
+                            return Icon(
+                              isFav ? Icons.favorite : Icons.favorite_border,
+                              color: isFav ? Colors.red : Colors.grey.shade400,
+                              size: 18,
+                            );
+                          }),
                         ),
                       ],
                     ),

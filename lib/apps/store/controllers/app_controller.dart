@@ -79,6 +79,7 @@ class AppController extends GetxController {
       bg: '#d9e8c4',
       image: 'https://picsum.photos/seed/greenchair/400/500',
       colors: [],
+      category: 'Chair',
     ),
     Product(
       id: 2,
@@ -92,6 +93,7 @@ class AppController extends GetxController {
       bg: '#cfe0ea',
       image: 'https://picsum.photos/seed/bluechair/400/500',
       colors: [],
+      category: 'Chair',
     ),
     Product(
       id: 3,
@@ -105,6 +107,7 @@ class AppController extends GetxController {
       bg: '#f0e2c4',
       image: 'https://picsum.photos/seed/yellowchair/400/500',
       colors: [],
+      category: 'Chair',
     ),
     Product(
       id: 4,
@@ -118,6 +121,7 @@ class AppController extends GetxController {
       bg: '#f3d9d9',
       image: 'https://picsum.photos/seed/loungechair/400/500',
       colors: [],
+      category: 'Chair',
     ),
     Product(
       id: 5,
@@ -131,6 +135,7 @@ class AppController extends GetxController {
       bg: '#f5dcc0',
       image: 'https://picsum.photos/seed/orangechair/400/500',
       colors: [],
+      category: 'Chair',
     ),
   ];
 
@@ -145,6 +150,7 @@ class AppController extends GetxController {
       reviews: 124,
       image: 'https://picsum.photos/seed/sofa1/200/200',
       colors: ['#f3d9d9', '#cfe0ea', '#d9e8c4'],
+      category: 'Sofa',
     ),
     Product(
       id: 7,
@@ -156,6 +162,7 @@ class AppController extends GetxController {
       reviews: 12,
       image: 'https://picsum.photos/seed/table1/200/200',
       colors: ['#d4a574', '#8B6914', '#333'],
+      category: 'Table',
     ),
     Product(
       id: 8,
@@ -166,6 +173,7 @@ class AppController extends GetxController {
       reviews: 56,
       image: 'https://picsum.photos/seed/lamp1/200/200',
       colors: ['#333', '#fff', '#c0c0c0'],
+      category: 'Lamp',
     ),
     Product(
       id: 9,
@@ -177,6 +185,7 @@ class AppController extends GetxController {
       reviews: 28,
       image: 'https://picsum.photos/seed/rug1/200/200',
       colors: ['#c4a882', '#7a9e9f', '#d4a574'],
+      category: 'Table',
     ),
     Product(
       id: 10,
@@ -187,6 +196,7 @@ class AppController extends GetxController {
       reviews: 156,
       image: 'https://picsum.photos/seed/shelf1/200/200',
       colors: ['#8B4513', '#333', '#fff'],
+      category: 'Table',
     ),
     Product(
       id: 11,
@@ -198,6 +208,7 @@ class AppController extends GetxController {
       reviews: 167,
       image: 'https://picsum.photos/seed/chair1/200/200',
       colors: ['#2c3e50', '#e74c3c', '#333'],
+      category: 'Chair',
     ),
   ];
 
@@ -207,15 +218,26 @@ class AppController extends GetxController {
       allProducts.where((p) => favorites.contains(p.id)).toList();
 
   List<Product> get filteredProducts {
-    if (searchQuery.value.trim().isEmpty) return popularProducts;
-    final q = searchQuery.value.toLowerCase();
-    return popularProducts
-        .where(
-          (p) =>
-              p.name.toLowerCase().contains(q) ||
-              p.description.toLowerCase().contains(q),
-        )
-        .toList();
+    var list = popularProducts;
+
+    if (selectedCategory.value != 'All') {
+      list = list
+          .where((p) => p.category == selectedCategory.value)
+          .toList();
+    }
+
+    if (searchQuery.value.trim().isNotEmpty) {
+      final q = searchQuery.value.toLowerCase();
+      list = list
+          .where(
+            (p) =>
+                p.name.toLowerCase().contains(q) ||
+                p.description.toLowerCase().contains(q),
+          )
+          .toList();
+    }
+
+    return list;
   }
 
   @override
@@ -251,6 +273,18 @@ class AppController extends GetxController {
     } else {
       favorites.add(id);
     }
+    _saveFavorites();
+  }
+
+  void startClearAnimation() {
+    animClearing.value = true;
+    removeAnimCount.value = 0;
+  }
+
+  void finishClearAnimation() {
+    animClearing.value = false;
+    removeAnimCount.value = 0;
+    favorites.clear();
     _saveFavorites();
   }
 

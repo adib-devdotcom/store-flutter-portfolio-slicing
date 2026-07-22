@@ -1,0 +1,30 @@
+name: store-flutter-${BRANCH_NAME:-main}
+
+x-env: &env
+  BRANCH_NAME: ${BRANCH_NAME:-main}
+  TZ: Asia/Jakarta
+
+services:
+  nginx:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.dev
+    container_name: store-flutter-${BRANCH_NAME:-main}
+    restart: unless-stopped
+    volumes:
+      - ../build/web:/usr/share/nginx/html:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.store-flutter-${BRANCH_NAME:-main}.rule=Host(`portal-store-flutter-local`) || Host(`portal-store-flutter-local.adib-dev.com`)"
+      - "traefik.http.routers.store-flutter-${BRANCH_NAME:-main}.entrypoints=web"
+      - "traefik.http.services.store-flutter-${BRANCH_NAME:-main}.loadbalancer.server.port=80"
+      - "traefik.http.routers.store-flutter-${BRANCH_NAME:-main}-secure.rule=Host(`portal-store-flutter-local.adib-dev.com`)"
+      - "traefik.http.routers.store-flutter-${BRANCH_NAME:-main}-secure.entrypoints=websecure"
+      - "traefik.http.routers.store-flutter-${BRANCH_NAME:-main}-secure.tls=true"
+      - "traefik.http.routers.store-flutter-${BRANCH_NAME:-main}-secure.service=store-flutter-${BRANCH_NAME:-main}"
+    networks:
+      - traefik-adib-dev
+
+networks:
+  traefik-adib-dev:
+    external: true

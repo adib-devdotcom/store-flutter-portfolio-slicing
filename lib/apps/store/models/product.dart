@@ -11,6 +11,8 @@ class Product {
   final String? discount;
   final String? bg;
 
+  final String category;
+
   Product({
     required this.id,
     required this.name,
@@ -20,6 +22,7 @@ class Product {
     required this.reviews,
     required this.image,
     required this.colors,
+    required this.category,
     this.label,
     this.discount,
     this.bg,
